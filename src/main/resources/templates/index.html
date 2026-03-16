@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP 缓存测试</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #e8e8e8;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      margin-bottom: 32px;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .card-header {
+      padding: 16px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-header.no-cache { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+    .card-header.no-store { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+    .card-header.public { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+    .card-header.private { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .card-body {
+      padding: 16px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .card-body code {
+      display: block;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+    .iframe-wrap {
+      height: 80px;
+      background: rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+    .iframe-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+    }
+    .actions {
+      text-align: center;
+      margin-top: 32px;
+    }
+    .btn {
+      padding: 12px 24px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3b82f6;
+      color: white;
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #2563eb;
+    }
+    .tips {
+      max-width: 600px;
+      margin: 24px auto 0;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+    .tips strong { color: #e8e8e8; }
+  </style>
+</head>
+<body>
+  <h1>HTTP 缓存测试</h1>
+  <p class="subtitle">打开 DevTools → Network，取消勾选 Disable cache，点击刷新按钮观察各接口的缓存表现</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-header no-cache">no-cache</div>
+      <div class="card-body">
+        使用前必须向服务器验证
+        <code>Cache-Control: no-cache, max-age=60</code>
+        <div class="iframe-wrap">
+          <iframe th:src="@{/cache/noCache}" title="noCache"></iframe>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header no-store">no-store</div>
+      <div class="card-body">
+        禁止任何缓存
+        <code>Cache-Control: no-store</code>
+        <div class="iframe-wrap">
+          <iframe th:src="@{/cache/noStore}" title="noStore"></iframe>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header public">public</div>
+      <div class="card-body">
+        可被浏览器和 CDN 缓存
+        <code>Cache-Control: public, max-age=60</code>
+        <div class="iframe-wrap">
+          <iframe th:src="@{/cache/public}" title="public"></iframe>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header private">private</div>
+      <div class="card-body">
+        仅浏览器可缓存
+        <code>Cache-Control: private, max-age=60</code>
+        <div class="iframe-wrap">
+          <iframe th:src="@{/cache/private}" title="private"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="location.reload()">刷新页面</button>
+  </div>
+
+  <div class="tips">
+    <strong>测试步骤：</strong><br>
+    1. 打开 DevTools (F12) → Network 标签<br>
+    2. 取消勾选「Disable cache」<br>
+    3. 首次加载后，点击「刷新页面」<br>
+    4. 查看四个 iframe 请求的 Size 列：public/private 应显示 (memory cache) 或 (disk cache)，no-store 始终从网络获取
+  </div>
+</body>
+</html>
